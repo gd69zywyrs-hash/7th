@@ -1,0 +1,267 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f3ebff 0%, #e3d2ff 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    perspective: 1500px;
+    overflow-x: hidden;
+    padding: 30px;
+}
+
+/* QUIZ OVERLAY SYSTEM */
+.quiz-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(83, 62, 92, 0.6);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.quiz-box {
+    background: #ffffff;
+    padding: 30px 25px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    text-align: center;
+    max-width: 340px;
+    width: 90%;
+    border: 2px solid #e3d2ff;
+}
+
+.quiz-box h3 {
+    color: #4a354f;
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+}
+
+.quiz-box p {
+    color: #666;
+    font-size: 0.95rem;
+    margin-bottom: 15px;
+}
+
+.quiz-box input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #d1bbf7;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    text-align: center;
+    margin-bottom: 15px;
+    outline: none;
+    color: #4a354f;
+    font-weight: 600;
+}
+
+.quiz-box button {
+    background: #7b52c1;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+}
+
+.quiz-box button:hover {
+    background: #6c3db7;
+}
+
+.error-msg {
+    color: #bd2a42 !important;
+    font-weight: 600;
+    margin-top: 12px;
+    display: none;
+}
+
+/* Shake Animation for incorrect answer */
+.shake {
+    animation: shakeAnim 0.4s ease;
+}
+
+@keyframes shakeAnim {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-10px); }
+    40%, 80% { transform: translateX(10px); }
+}
+
+/* HINT TEXT */
+.hint-text {
+    position: absolute;
+    top: 5%;
+    color: #7b52c1;
+    font-size: 0.95rem;
+    font-weight: 500;
+    animation: pulse 1.5s infinite;
+    text-align: center;
+    width: 100%;
+    pointer-events: none;
+    opacity: 0; /* Hidden until quiz is completed */
+    transition: opacity 0.5s ease;
+}
+
+/* CARD LAYOUT CONTAINER */
+.card-container {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    height: 580px;
+    transform-style: preserve-3d;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+    border-radius: 12px;
+    transition: transform 0.6s ease;
+    margin: 10px;
+}
+
+/* Guard to stop clicking before solving quiz */
+.card-container.disabled {
+    pointer-events: none;
+}
+
+/* INSIDE WHITE LETTER PAPER (With organic soft textures) */
+.center-panel {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    z-index: 1;
+    padding: 45px 32px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    background: #fdfdfd; /* Off-white for a natural letter look */
+    border: 1px solid #e8e8e8;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.02);
+}
+
+.center-panel::-webkit-scrollbar {
+    width: 4px;
+}
+.center-panel::-webkit-scrollbar-thumb {
+    background: #d1bbf7;
+    border-radius: 10px;
+}
+
+.letter-title {
+    color: #44324d;
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+.letter-body {
+    color: #2c2c2c;
+    line-height: 1.8;
+    font-size: 0.98rem;
+    text-align: justify;
+    white-space: pre-line;
+    flex-grow: 1;
+}
+
+.letter-footer {
+    margin-top: 35px;
+    text-align: right;
+    font-weight: 600;
+    color: #533e5c;
+    font-style: italic;
+    line-height: 1.6;
+}
+
+/* NATURAL KRAFT BROWN FLAPS */
+.flap {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    background: #c5aa85 linear-gradient(135deg, rgba(255,255,255,0.03), rgba(0,0,0,0.05));
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+    z-index: 5;
+    transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+    cursor: pointer;
+}
+
+.left-flap {
+    left: 0;
+    transform-origin: left center;
+    border-radius: 12px 0 0 12px;
+    border-right: 1px dashed rgba(0, 0, 0, 0.15);
+}
+
+.right-flap {
+    right: 0;
+    transform-origin: right center;
+    border-radius: 0 12px 12px 0;
+}
+
+/* REALISTIC TWINE ROPE STYLE */
+.rope-wrapper {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.twine-line {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    /* Textured Natural Twine String Spiral Design */
+    background: repeating-linear-gradient(45deg, #705230, #705230 4px, #8c6a42 4px, #8c6a42 8px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+}
+
+.twine-top { top: 48%; }
+.twine-bottom { top: 51%; }
+
+.rope-knot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 22px;
+    height: 22px;
+    background: repeating-linear-gradient(135deg, #5c4123, #705230);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+/* OPEN TRANSITION MECHANICS */
+.card-container.open .left-flap {
+    transform: rotateY(-135deg);
+}
+
+.card-container.open .right-flap {
+    transform: rotateY(135deg);
+}
+
+.card-container.open .rope-wrapper {
+    opacity: 0;
+    transform: scale(0.9) translateY(15px);
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
